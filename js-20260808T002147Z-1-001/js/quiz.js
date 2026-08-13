@@ -2,10 +2,10 @@
  * ============================================
  * QUIZ CLASS
  * ============================================
- * 
- * This class manages the entire quiz game state.
- * 
- * PROPERTIES TO CREATE:
+ *
+ * Manages the entire quiz game state.
+ *
+ * PROPERTIES:
  * - category (string) - The selected category ID
  * - difficulty (string) - easy, medium, or hard
  * - numberOfQuestions (number) - How many questions
@@ -13,8 +13,8 @@
  * - score (number) - Current score, starts at 0
  * - questions (array) - Questions from API, starts empty
  * - currentQuestionIndex (number) - Which question we're on, starts at 0
- * 
- * METHODS TO IMPLEMENT:
+ *
+ * METHODS:
  * - constructor(category, difficulty, numberOfQuestions, playerName)
  * - async getQuestions() - Fetch questions from API
  * - buildApiUrl() - Create the API URL with parameters
@@ -27,14 +27,10 @@
  * - getHighScores() - Load from localStorage
  * - isHighScore() - Check if current score qualifies
  * - endQuiz() - Generate results screen HTML
- * 
  */
-
 
 export default class Quiz {
 
-  // Create constructor
-  // Initialize all properties mentioned above
   constructor(category, difficulty, numberOfQuestions, playerName) {
     this.category = category;
     this.difficulty = difficulty;
@@ -45,15 +41,6 @@ export default class Quiz {
     this.currentQuestionIndex = 0;
   }
 
-
-  // Create async getQuestions() method
-  // 1. Build the API URL using buildApiUrl()
-  // 2. Use fetch() to get data
-  // 3. Check if response.ok, throw error if not
-  // 4. Parse JSON: const data = await response.json()
-  // 5. Check if data.response_code === 0 (success)
-  // 6. Store data.results in this.questions
-  // 7. Return this.questions
   async getQuestions() {
     const url = this.buildApiUrl();
     const response = await fetch(url);
@@ -82,10 +69,6 @@ export default class Quiz {
     return this.questions;
   }
 
-
-  // Create buildApiUrl() method
-  // Use URLSearchParams to build query string
-  // Example result: "https://opentdb.com/api.php?amount=10&difficulty=easy"
   buildApiUrl() {
     const params = new URLSearchParams();
     params.set('amount', this.numberOfQuestions);
@@ -101,17 +84,10 @@ export default class Quiz {
     return `https://opentdb.com/api.php?${params.toString()}`;
   }
 
-
-  // Create incrementScore() method
-  // Simply add 1 to this.score
   incrementScore() {
     this.score += 1;
   }
 
-
-  // Create getCurrentQuestion() method
-  // Return this.questions[this.currentQuestionIndex]
-  // Return null if index is out of bounds
   getCurrentQuestion() {
     if (
       this.currentQuestionIndex < 0 ||
@@ -123,27 +99,15 @@ export default class Quiz {
     return this.questions[this.currentQuestionIndex];
   }
 
-
-  // Create nextQuestion() method
-  // Increment currentQuestionIndex
-  // Return true if there are more questions
-  // Return false if quiz is complete
   nextQuestion() {
     this.currentQuestionIndex += 1;
     return !this.isComplete();
   }
 
-
-  // Create isComplete() method
-  // Return true if currentQuestionIndex >= questions.length
   isComplete() {
     return this.currentQuestionIndex >= this.questions.length;
   }
 
-
-  // Create getScorePercentage() method
-  // Calculate: (score / numberOfQuestions) * 100
-  // Round to whole number using Math.round()
   getScorePercentage() {
     if (!this.numberOfQuestions) {
       return 0;
@@ -153,14 +117,6 @@ export default class Quiz {
     return Math.min(100, Math.max(0, percentage));
   }
 
-
-  // Create saveHighScore() method
-  // 1. Get existing high scores using getHighScores()
-  // 2. Create new score object: { name, score, total, percentage, difficulty, date }
-  // 3. Push to array
-  // 4. Sort by percentage (highest first)
-  // 5. Keep only top 10
-  // 6. Save to localStorage using JSON.stringify()
   saveHighScore() {
     const highScores = this.getHighScores();
 
@@ -182,12 +138,6 @@ export default class Quiz {
     localStorage.setItem('quizHighScores', JSON.stringify(topScores));
   }
 
-
-  // Create getHighScores() method
-  // 1. Get from localStorage using 'quizHighScores' key
-  // 2. Parse JSON
-  // 3. Return array (or empty array if nothing saved)
-  // Wrap in try/catch for safety
   getHighScores() {
     try {
       const stored = localStorage.getItem('quizHighScores');
@@ -202,11 +152,6 @@ export default class Quiz {
     }
   }
 
-
-  // Create isHighScore() method
-  // Return true if:
-  // - Less than 10 saved, OR
-  // - Current percentage beats the lowest saved score
   isHighScore() {
     const highScores = this.getHighScores();
 
@@ -221,14 +166,6 @@ export default class Quiz {
     return this.getScorePercentage() > lowestPercentage;
   }
 
-
-  // Create endQuiz() method
-  // 1. Calculate percentage
-  // 2. Check if it's a high score
-  // 3. If yes, save it (BEFORE getting high scores for display)
-  // 4. Get high scores (AFTER saving)
-  // 5. Return HTML string for results screen
-  //    (See index.html for the HTML structure to use)
   // Escape text before injecting it into the results HTML,
   // because the player name comes from user input
   escapeHtml(text) {
@@ -239,7 +176,6 @@ export default class Quiz {
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#039;');
   }
-
 
   endQuiz() {
     const percentage = this.getScorePercentage();
